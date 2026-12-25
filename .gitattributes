@@ -1,0 +1,6 @@
+# Never change these files
+*.STL binary
+*.STEP binary
+*.zip binary
+*.csv binary
+*.png binary

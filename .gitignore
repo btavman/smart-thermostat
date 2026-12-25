@@ -1,0 +1,13 @@
+# Compiled files contain the user name and folders of the computer that built them
+*.bin
+*.elf
+*.map
+build/
+
+# Personal or local files
+.env
+.claude/
+.vscode/
+__pycache__/
+Thumbs.db
+.DS_Store

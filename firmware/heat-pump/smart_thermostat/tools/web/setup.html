@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thermostat setup</title>
+<meta name="color-scheme" content="dark">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#000;color:#fff;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:430px;margin:auto;padding:24px 18px 40px}
+h1{font-size:24px;font-weight:600}p{color:#a9acb5;margin:6px 0 18px}
+[hidden]{display:none!important}
+ul{list-style:none;padding:0;background:#15161a;border-radius:16px;overflow:hidden}
+li+li{border-top:1px solid #24262b}
+button,input{font:inherit;color:inherit;border:0;width:100%}
+li button{background:none;text-align:left;padding:15px 18px;display:flex;justify-content:space-between;gap:12px;cursor:pointer;overflow-wrap:anywhere}
+li button:active{background:#2b2d33}li span{color:#a9acb5;white-space:nowrap}
+.link{background:none;color:#3ccdaa;padding:14px;cursor:pointer;margin-top:6px}
+label{display:block;margin:0 4px 6px;color:#a9acb5}
+input{background:#1c1e23;border:1px solid #3a3d45;border-radius:12px;padding:14px;margin-bottom:16px}
+input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:#3ccdaa}
+.show{display:flex;align-items:center;gap:10px;color:#fff;margin-bottom:18px}
+.go{background:#3ccdaa;color:#000;font-weight:600;border-radius:14px;padding:15px;cursor:pointer}
+.err{background:#3a1512;color:#ffc9c4;border-radius:12px;padding:12px 14px}
+:focus-visible{outline:3px solid #fff;outline-offset:1px}
+a{color:#3ccdaa;overflow-wrap:anywhere}
+</style>
+</head>
+<body><main>
+<h1 id="title">Connect to your Wi-Fi</h1>
+<p id="msg" role="status">Looking for networks...</p>
+<section id="pick"><ul id="list" hidden></ul><button class="link" id="again">Search again</button><button class="link" id="other">My network isn't listed</button></section>
+<form id="form" hidden>
+  <div id="namebox"><label for="ssid">Network name</label><input id="ssid" maxlength="32" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+  <div id="passbox"><label for="pass">Password</label><input id="pass" type="password" maxlength="63" autocapitalize="none" autocorrect="off" spellcheck="false">
+  <label class="show"><input type="checkbox" id="show">Show password</label></div>
+  <button class="go">Connect</button><button type="button" class="link" id="back">Choose another network</button>
+</form>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+let view='pick',last='',tried=false,open=false,misses=0;
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'X-Thermostat':'1','Content-Type':'application/x-www-form-urlencoded'},body:b||'x=1'}).then(r=>{if(!r.ok)throw 0});
+function say(t,err){$('msg').textContent=t;$('msg').className=err?'err':''}
+function show(w){view=w;$('pick').hidden=w!=='pick';$('form').hidden=w!=='form';$('title').textContent=w==='done'?'Connected':'Connect to your Wi-Fi'}
+function choose(name,lock){
+  open=name&&!lock;$('ssid').value=name;$('namebox').hidden=!!name;$('passbox').hidden=open;$('pass').value='';
+  show('form');say(name?(open?name+' has no password.':'Enter the password for '+name+'.'):'Enter the name and password of your network.');
+  (name?$('pass'):$('ssid')).focus();
+}
+function list(nets){
+  const k=JSON.stringify(nets.map(n=>n.s));if(k===last)return;last=k;
+  $('list').replaceChildren(...nets.map(n=>{
+    const li=document.createElement('li'),b=document.createElement('button'),s=document.createElement('span');
+    b.textContent=n.s;s.textContent=n.r>-60?'Strong':n.r>-72?'Good':'Weak';b.append(s);b.onclick=()=>choose(n.s,n.l);li.append(b);return li}));
+  $('list').hidden=!nets.length;
+}
+async function poll(){
+  try{
+    const j=await(await fetch('/api/wifi')).json();misses=0;
+    list(j.nets);
+    if(j.state==='connected'&&tried){
+      show('done');$('msg').replaceChildren('The thermostat is now on '+j.ssid+'. Reconnect this phone to '+j.ssid+', then open ',
+        Object.assign(document.createElement('a'),{href:'http://'+j.ip+'/',textContent:'http://'+j.ip}),' or scan the new code on the thermostat.');return}
+    if(j.state==='joining'){show('wait');say('Connecting to '+j.ssid+'. This can take 30 seconds. If this page closes, look at the thermostat screen.')}
+    else if(j.state==='failed'&&view==='wait'){
+      show('form');say({password:'The password was not accepted. Check it and try again.',notfound:'That network was not found. The thermostat needs a 2.4 GHz network.'}[j.error]||'Could not connect. Try again.',true)}
+    else if(view==='pick')say(j.scanning?'Looking for networks...':j.nets.length?'Choose your home network. Only 2.4 GHz networks are shown.':'No networks found.');
+  }catch(e){if(++misses>4)say('Look at the thermostat screen to see if it connected. If it still shows a code, join Thermostat-setup again.')}
+  setTimeout(poll,1500);
+}
+$('again').onclick=()=>{last='';say('Looking for networks...');post('/api/scan').catch(()=>{})};
+$('other').onclick=()=>choose('',true);
+$('back').onclick=()=>show('pick');
+$('show').onchange=e=>$('pass').type=e.target.checked?'text':'password';
+$('form').onsubmit=async e=>{
+  e.preventDefault();const p=open?'':$('pass').value;
+  if(!$('ssid').value)return say('Enter the network name.',true);
+  if(p&&p.length<8)return say('A Wi-Fi password has at least 8 characters.',true);
+  try{await post('/api/wifi',new URLSearchParams({ssid:$('ssid').value,pass:p}));tried=true;show('wait');say('Connecting...')}
+  catch(_){say('Could not send it. Try again.',true)}
+};
+poll();
+</script>
+</body></html>

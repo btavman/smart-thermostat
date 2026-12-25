@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="348" height="34" viewBox="0 0 348 34" role="img" aria-label="Wires: R, C, Y, G, O/B">
+<rect x="1" y="1" width="38" height="32" rx="5" fill="#e0a07a" fill-opacity="1" stroke="#c97f52" stroke-width="1.5"/><text x="20" y="22" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#1c1410">R</text>
+<rect x="45" y="1" width="38" height="32" rx="5" fill="#e0a07a" fill-opacity="1" stroke="#c97f52" stroke-width="1.5"/><text x="64" y="22" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#1c1410">C</text>
+<rect x="89" y="1" width="38" height="32" rx="5" fill="none" stroke="#8b949e" stroke-opacity=".35" stroke-width="1.5"/>
+<rect x="133" y="1" width="38" height="32" rx="5" fill="#e0a07a" fill-opacity="1" stroke="#c97f52" stroke-width="1.5"/><text x="152" y="22" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#1c1410">Y</text>
+<rect x="177" y="1" width="38" height="32" rx="5" fill="#e0a07a" fill-opacity="1" stroke="#c97f52" stroke-width="1.5"/><text x="196" y="22" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#1c1410">G</text>
+<rect x="221" y="1" width="38" height="32" rx="5" fill="#e0a07a" fill-opacity="1" stroke="#c97f52" stroke-width="1.5"/><text x="240" y="22" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#1c1410">O/B</text>
+<rect x="265" y="1" width="38" height="32" rx="5" fill="none" stroke="#8b949e" stroke-opacity=".35" stroke-width="1.5"/>
+<rect x="309" y="1" width="38" height="32" rx="5" fill="none" stroke="#8b949e" stroke-opacity=".35" stroke-width="1.5"/>
+</svg>

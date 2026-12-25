@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thermostat</title>
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png">
+<style>
+:root{--heat:#ff781e;--cool:#4c9fff;--teal:#3ccdaa;--red:#ff5c50;--amber:#ffbe3c;--card:#15161a;--track:#2b2d33;--soft:#a9acb5;--accent:var(--soft)}
+*{box-sizing:border-box;margin:0}
+body{background:#000;color:#fff;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body[data-mode=heat]{--accent:var(--heat)}body[data-mode=cool]{--accent:var(--cool)}
+main{max-width:430px;margin:auto;padding:max(14px,env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:8px;min-height:32px}
+h1{font-size:17px;font-weight:600;margin-right:auto}
+.tag{font-size:12px;font-weight:600;color:var(--amber);border:1px solid currentColor;border-radius:99px;padding:2px 9px}
+[hidden]{display:none!important}
+#lost{background:#3a1512;color:#ffc9c4;border-radius:12px;padding:10px 14px;margin-top:10px;font-size:15px}
+fieldset{border:0;padding:0;min-width:0}
+.lost fieldset{opacity:.45}
+.dial{position:relative;width:min(100%,310px);margin:14px auto 0}
+.dial svg{display:block;width:100%}
+.dial path{fill:none;stroke-width:13;stroke-linecap:round}
+.mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:6%}
+#status{font-size:18px;font-weight:500;min-height:26px;color:var(--st,var(--soft))}
+#room{font-size:78px;line-height:1.08;font-weight:400;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+#room sup{font-size:.42em;vertical-align:.72em;line-height:0;color:var(--soft);letter-spacing:0}
+#hum{color:var(--soft);font-size:15px}#hum.warn{color:var(--amber)}
+.step{display:flex;align-items:center;justify-content:center;gap:22px;margin:-34px 0 24px;min-height:68px;position:relative}
+.step div{min-width:104px;text-align:center}
+.step small{display:block;color:var(--soft);font-size:14px}
+#target{font-size:32px;line-height:1.15;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;border:0;background:var(--track);cursor:pointer;touch-action:manipulation}
+button:active{background:#44474f}button:disabled{opacity:.35;cursor:default}
+.step button{width:64px;height:64px;border-radius:50%;font-size:32px;line-height:1}
+.mini button{width:44px;height:44px;border-radius:50%;font-size:22px;line-height:1}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+h2{font-size:14px;font-weight:500;color:var(--soft);margin:0 4px 7px}
+.seg{display:flex;background:var(--card);border-radius:16px;padding:5px;margin-bottom:18px}
+.seg label{flex:1;position:relative;cursor:pointer}
+.seg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.seg span{display:block;text-align:center;padding:12px 4px;border-radius:12px;color:var(--soft);font-weight:500}
+.seg input:checked+span{background:var(--c,#4a4d56);color:var(--t,#fff);font-weight:600}
+.seg input:focus-visible+span{outline:3px solid #fff}
+details{background:var(--card);border-radius:16px;margin-bottom:12px}
+summary{padding:15px 18px;font-weight:500;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin:5px 4px 0}
+[open]>summary::after{transform:rotate(225deg);margin-top:9px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:6px 18px;border-top:1px solid #24262b}
+.row output,.row b{font-weight:500;font-variant-numeric:tabular-nums}
+.row b{color:var(--soft);text-align:right;overflow-wrap:anywhere}
+.row.tall{flex-wrap:wrap;padding-bottom:10px}
+.row b.on{color:var(--teal)}
+input[type=range]{width:100%;accent-color:var(--teal);height:32px;margin:0}
+select{font:inherit;color:#fff;background:var(--track);border:0;border-radius:10px;padding:10px 12px}
+.mini{display:flex;align-items:center;gap:8px}.mini output{min-width:56px;text-align:center}
+p.note{padding:0 18px 14px;color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<main id="app">
+<header><h1>Thermostat</h1><span class="tag" id="sim" hidden>Simulated</span><span class="tag" id="bench" hidden>Bench mode</span></header>
+<p id="lost" role="alert" hidden>Can't reach the thermostat. Check that this phone is on your home Wi-Fi. Trying again...</p>
+<fieldset id="all" disabled>
+<div class="dial">
+  <svg viewBox="0 0 320 320" aria-hidden="true">
+    <path id="trk" stroke="#2b2d33"/><path id="arc" stroke="var(--accent)"/><circle id="dot" r="5" fill="#fff"/>
+  </svg>
+  <div class="mid"><div id="status" aria-live="polite">Connecting</div><div id="room">--</div><div id="hum"></div></div>
+</div>
+<div class="step" id="step">
+  <button type="button" id="less" aria-label="Lower the temperature">&minus;</button>
+  <div aria-live="polite"><small id="tlabel">Heat to</small><span id="target">--</span></div>
+  <button type="button" id="more" aria-label="Raise the temperature">+</button>
+</div>
+<h2 id="hm">Mode</h2>
+<div class="seg" role="radiogroup" aria-labelledby="hm">
+  <label><input type="radio" name="mode" value="off"><span>Off</span></label>
+  <label style="--c:var(--heat);--t:#000"><input type="radio" name="mode" value="heat"><span>Heat</span></label>
+  <label style="--c:var(--cool);--t:#000"><input type="radio" name="mode" value="cool"><span>Cool</span></label>
+</div>
+<h2 id="hf">Fan</h2>
+<div class="seg" role="radiogroup" aria-labelledby="hf" style="--c:var(--teal);--t:#000">
+  <label><input type="radio" name="fan" value="auto"><span>Auto</span></label>
+  <label><input type="radio" name="fan" value="on"><span>Always on</span></label>
+</div>
+<details><summary>Settings</summary>
+  <div class="row"><label for="unit">Units</label><select id="unit"><option value="C">&deg;C</option><option value="F">&deg;F</option></select></div>
+  <div class="row"><label for="src">Temperature from</label><select id="src"><option value="thermostat">Thermostat</option><option value="room">Room sensor</option><option value="average">Average of both</option></select></div>
+  <div class="row"><span>Temperature correction</span><div class="mini"><button type="button" id="oless" aria-label="Lower the correction">&minus;</button><output id="offset"></output><button type="button" id="omore" aria-label="Raise the correction">+</button></div></div>
+  <div class="row tall"><label for="bright">Screen brightness</label><output id="brightv"></output><input type="range" id="bright" min="10" max="100" step="5"></div>
+  <div class="row tall"><label for="idle">Brightness when dimmed</label><output id="idlev"></output><input type="range" id="idle" min="0" max="50" step="5"></div>
+  <div class="row"><label for="dim">Dim the screen after</label><select id="dim"><option value="15">15 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option></select></div>
+  <div class="row"><label for="knob">Knob direction</label><select id="knob"><option value="normal">Normal</option><option value="reversed">Reversed</option></select></div>
+</details>
+<details><summary>System</summary>
+  <div class="row"><span>Compressor (Y)</span><b id="y"></b></div>
+  <div class="row"><span>Valve (W/O/B)</span><b id="wob"></b></div>
+  <div class="row"><span>Fan (G)</span><b id="g"></b></div>
+  <div class="row"><span>Relays</span><b id="relays"></b></div>
+  <div class="row"><span>Room sensor</span><b id="rs"></b></div>
+  <div class="row"><span>Wi-Fi</span><b id="wifi"></b></div>
+  <div class="row"><span>Running for</span><b id="uptime"></b></div>
+  <div class="row"><span>Version</span><b id="version"></b></div>
+</details>
+</fieldset>
+</main>
+<script>
+const $=i=>document.getElementById(i),A0=-135,A1=135;
+let S=null,P={},timer,gen=0,misses=0,busy=false;
+const v=()=>({...S,...P}),isF=()=>v().unit==='F',toF=c=>c*1.8+32,toC=f=>(f-32)/1.8;
+const fmt=c=>isF()?String(Math.round(toF(c))):c.toFixed(1);
+const polar=(a,r)=>{a*=Math.PI/180;return[160+r*Math.sin(a),160-r*Math.cos(a)]};
+const arc=(a,b)=>{const p=polar(a,146),q=polar(b,146);return`M${p}A146 146 0 ${b-a>180?1:0} 1 ${q}`};
+const ang=c=>A0+(A1-A0)*Math.min(1,Math.max(0,(c-S.min)/(S.max-S.min)));
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const text=(i,t)=>{if($(i).textContent!==t)$(i).textContent=t};
+$('trk').setAttribute('d',arc(A0,A1));
+
+function moved(c,d){                                     // one step up or down, always inside the limits
+  if(isF()){const f=Math.round(toF(c))+d;return f<toF(S.min)-.01||f>toF(S.max)+.01?c:toC(f)}
+  return Math.min(S.max,Math.max(S.min,(Math.round(c*2)+d)/2));
+}
+function statusText(s){
+  const w=s.mode==='cool'?'Cooling':'Heating';
+  return{startup:'Starts in '+mmss(s.wait),off:'Off',idle:s.mode==='cool'?'Cool, idle':'Heat, idle',
+    wait:s.wait?w+' in '+mmss(s.wait):w+' soon',heating:'Heating',cooling:'Cooling',fault:'Sensor fault',limit:s.mode==='cool'?'Too cold, paused':'Too hot, paused'}[s.status];
+}
+function draw(){
+  if(!S)return;
+  const s=v(),on=s.mode!=='off',t=on?s[s.mode]:0;
+  document.body.dataset.mode=s.mode;
+  text('status',statusText(S));
+  $('status').style.setProperty('--st',{startup:'var(--amber)',heating:'var(--heat)',cooling:'var(--cool)',fault:'var(--red)',limit:'var(--amber)',wait:'var(--accent)'}[S.status]||'');
+  $('room').innerHTML=s.temp===null?'--':fmt(s.temp)+'<sup>&deg;</sup>';
+  text('hum',s.roomLost?(!s.room.paired?'No room sensor paired':s.room.heard?'Room sensor lost, using thermostat':'Waiting for room sensor')
+    :s.ownLost?'Own sensor lost, using room sensor':s.from==='room'?'Room sensor':s.from==='average'?'Average of both sensors':s.hum===null?(s.temp===null?'No temperature reading':''):s.hum+'% humidity');
+  $('hum').className=s.ownLost||s.roomLost&&(!s.room.paired||s.room.heard)?'warn':'';
+  $('arc').style.display=on?'':'none';if(on)$('arc').setAttribute('d',arc(A0,Math.max(A0+.1,ang(t))));
+  $('dot').style.display=s.temp===null?'none':'';
+  if(s.temp!==null){const[x,y]=polar(ang(s.temp),146);$('dot').setAttribute('cx',x);$('dot').setAttribute('cy',y)}
+  $('step').style.visibility=on?'':'hidden';
+  if(on){text('tlabel',s.mode==='heat'?'Heat to':'Cool to');text('target',fmt(t)+'\u00b0');
+    $('less').disabled=Math.abs(moved(t,-1)-t)<.05;$('more').disabled=Math.abs(moved(t,1)-t)<.05}
+  for(const n of['mode','fan'])for(const r of document.getElementsByName(n))r.checked=r.value===s[n];
+  for(const n of['unit','dim','knob','bright','idle','src'])if($(n).value!==String(s[n]))$(n).value=s[n];
+  text('brightv',s.bright+'%');text('idlev',+s.idle?s.idle+'%':'Off');
+  const o=s.offset*(isF()?1.8:1);text('offset',(o>0?'+':'')+o.toFixed(1)+'\u00b0');
+  $('oless').disabled=s.offset<=-5;$('omore').disabled=s.offset>=5;
+  for(const n of['y','wob','g']){text(n,s[n]?'On':'Off');$(n).className=s[n]?'on':''}
+  text('relays',s.relays?'Enabled':'Disabled');
+  const r=s.room,ago=r.age<60?'just now':r.age<7200?Math.floor(r.age/60)+' min ago':Math.floor(r.age/3600)+' h ago';
+  text('rs',r.pairing?'Pairing...':!r.paired?'Not paired':!r.heard?'Waiting for a reading':r.fault?'Sensor error':fmt(r.temp)+'\u00b0, '+ago);
+  text('wifi',s.ssid+(s.rssi>-60?', strong':s.rssi>-72?', good':', weak'));
+  const m=Math.floor(s.uptime/60),h=Math.floor(m/60);text('uptime',h>=24?Math.floor(h/24)+' d '+h%24+' h':h+' h '+m%60+' min');
+  text('version',s.version);$('bench').hidden=!s.bench;$('sim').hidden=!s.sim;
+}
+function link(ok){
+  misses=ok?0:misses+1;
+  const lost=misses>2;
+  $('lost').hidden=!lost;document.body.classList.toggle('lost',lost);$('all').disabled=lost||!S;
+}
+async function call(url,opt){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);
+  try{const r=await fetch(url,{...opt,signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}
+}
+async function poll(){
+  const g=gen;
+  if(!document.hidden&&!busy){
+    try{const j=await call('/api/state');if(g===gen)S=j;link(true)}catch(e){link(false)}
+    draw();
+  }
+  setTimeout(poll,1000);
+}
+function set(k,val,wait){P[k]=val;draw();clearTimeout(timer);timer=setTimeout(send,wait||0)}
+async function send(){
+  if(busy){timer=setTimeout(send,100);return}
+  const now={...P};busy=true;gen++;
+  try{
+    S=await call('/api/set',{method:'POST',headers:{'X-Thermostat':'1','Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(now)});
+    link(true);
+  }catch(e){link(false);misses=Math.max(misses,3);link(false)}
+  for(const k in now)if(P[k]===now[k])delete P[k];
+  busy=false;draw();
+}
+const step=d=>{const m=v().mode;set(m,+moved(v()[m],d).toFixed(3),600)};
+$('less').onclick=()=>step(-1);$('more').onclick=()=>step(1);
+const off=d=>set('offset',+(v().offset+d).toFixed(1),600);
+$('oless').onclick=()=>off(-.1);$('omore').onclick=()=>off(.1);
+for(const n of['mode','fan'])for(const r of document.getElementsByName(n))r.onchange=()=>set(n,r.value);
+for(const n of['unit','knob','src'])$(n).onchange=e=>set(n,e.target.value);
+$('dim').onchange=e=>set('dim',+e.target.value);
+for(const n of['bright','idle'])$(n).oninput=e=>set(n,+e.target.value,250);
+poll();
+</script>
+</body>
+</html>
