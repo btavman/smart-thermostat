@@ -38,6 +38,7 @@ This is what the first one cost, in Canadian dollars. The boards came in packs o
 | [`main-board-gerber.zip`](main-board/main-board-gerber.zip) | Upload this to a circuit board manufacturer |
 | [`main-board-bom.csv`](main-board/main-board-bom.csv) | Parts list, for ordering the components |
 | [`main-board-pick-and-place.csv`](main-board/main-board-pick-and-place.csv) | Part positions, only needed if the manufacturer solders the parts |
+| [`main-board-easyeda-schematic.json`](main-board/main-board-easyeda-schematic.json) and [`main-board-easyeda-layout.json`](main-board/main-board-easyeda-layout.json) | The source files, if you want to change the board. They open in [EasyEDA](https://easyeda.com) Standard, from the File menu |
 
 <details>
 <summary><b>Parts on the main board</b></summary>
@@ -114,6 +115,7 @@ This one is optional. It's 15 × 15 mm and lets the thermostat follow the temper
 | [`room-sensor-board-gerber.zip`](room-sensor-board/room-sensor-board-gerber.zip) | Upload this to a circuit board manufacturer |
 | [`room-sensor-board-bom.csv`](room-sensor-board/room-sensor-board-bom.csv) | Parts list |
 | [`room-sensor-board-pick-and-place.csv`](room-sensor-board/room-sensor-board-pick-and-place.csv) | Part positions |
+| [`room-sensor-board-easyeda-schematic.json`](room-sensor-board/room-sensor-board-easyeda-schematic.json) and [`room-sensor-board-easyeda-layout.json`](room-sensor-board/room-sensor-board-easyeda-layout.json) | The source files, if you want to change the board. They open in [EasyEDA](https://easyeda.com) Standard, from the File menu |
 
 <details>
 <summary><b>Parts on the room sensor board</b></summary>
