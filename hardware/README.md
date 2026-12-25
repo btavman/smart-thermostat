@@ -15,6 +15,7 @@ Everything you need to make the thermostat: two circuit boards and the 3D printe
 
 | File | What it's for |
 |---|---|
+| [`main-board-schematic.pdf`](main-board/main-board-schematic.pdf) | The circuit diagram |
 | [`main-board-gerber.zip`](main-board/main-board-gerber.zip) | Upload this to a circuit board manufacturer |
 | [`main-board-bom.csv`](main-board/main-board-bom.csv) | Parts list, for ordering the components |
 | [`main-board-pick-and-place.csv`](main-board/main-board-pick-and-place.csv) | Part positions, only needed if the manufacturer solders the parts |
