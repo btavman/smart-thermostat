@@ -120,4 +120,4 @@ If you have one of the planned systems and know some C++, its folder lists what 
 
 ## License
 
-The firmware is released under the [MIT License](firmware/LICENSE). A license for the hardware files hasn’t been chosen yet.
+The firmware is released under the [MIT License](firmware/LICENSE). The circuit boards, 3D parts and everything else in `hardware/` are released under [CERN-OHL-P v2](hardware/LICENSE). Both let you use, change, share and sell your own version, as long as you keep the license and copyright notices.

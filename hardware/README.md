@@ -179,3 +179,9 @@ Then pick one knob:
 | Brass inserts (step 3) | Base on the wall, with foam over the screws (step 5) | Screen in the face plate, before the ring goes on (step 7) |
 |---|---|---|
 | ![Pressing a brass insert into the base](images/inserts.jpg) | ![The base on the wall](images/wall-base.jpg) | ![The back of the face plate with the screen in it](images/screen-ring.jpg) |
+
+## License
+
+Copyright (c) 2026 The Smart Thermostat authors
+
+Everything in this folder is released under the [CERN Open Hardware Licence Version 2 - Permissive](LICENSE) (CERN-OHL-P-2.0). You may make, change, share and sell it, as long as you keep the notices. It comes without any warranty.
