@@ -74,10 +74,7 @@ Each folder tells you how to recognise the system, where every wire goes, and wh
 
 **About 83 in 100 US homes have a type of system that normally uses a 24 V thermostat.** A furnace with central air conditioning is the most common one.
 
-<picture>
-<source media="(prefers-color-scheme: dark)" srcset="images/homes-dark.svg">
-<img src="images/homes-light.svg" alt="100 houses. 70 have a 24 V furnace, boiler or air conditioner, 13 have a heat pump, 10 have a system that isn’t 24 V and 7 have no thermostat to replace." width="860">
-</picture>
+![100 houses. 70 have a 24 V furnace, boiler or air conditioner, 13 have a heat pump, 10 have a system that isn’t 24 V and 7 have no thermostat to replace.](images/homes.png)
 
 <details>
 <summary><b>The same numbers, with a folder for each system</b></summary>
