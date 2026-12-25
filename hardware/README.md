@@ -2,10 +2,29 @@
 
 Everything you need to make the thermostat: two circuit boards and the 3D printed parts.
 
-**[Main board](#main-board)** · **[Room sensor board](#room-sensor-board)** · **[3D printed parts](#3d-printed-parts)** · **[Putting it together](#putting-it-together)**
+![The thermostat on the wall without its cover](images/installed-open.jpg)
+
+**[What it costs](#what-it-costs)** · **[Main board](#main-board)** · **[Room sensor board](#room-sensor-board)** · **[3D printed parts](#3d-printed-parts)** · **[Putting it together](#putting-it-together)**
 
 > [!WARNING]
 > The main board connects to your heating and cooling system. It's for **24 V systems only**. Check that [your system](../README.md#find-your-system) is supported before you order anything.
+
+## What it costs
+
+This is what the first one cost, in Canadian dollars. The boards came in packs of five.
+
+| Part | Cost |
+|---|---|
+| Circuit boards, five of each | $18 |
+| Components, enough for five thermostats | $57 |
+| Shipping | $45 |
+| ESP32 | $10 |
+| Round screen | $13 |
+| Temperature and humidity module | $3 |
+| ESP32-C3 for the room sensor | $8 |
+| 3D printed parts | $3 |
+| **Total for one** | **about $157** |
+| **Each, if you build five** | **about $62** |
 
 ## Main board
 
@@ -68,6 +87,22 @@ Everything you need to make the thermostat: two circuit boards and the 3D printe
 - **C1** has a positive and a negative side. Match them to the marks on the board.
 - Check for a steady 5 V from VIN to GND **before** you plug in the ESP32.
 
+| The finished board | Checking for 5 V |
+|---|---|
+| ![The soldered main board with its ESP32](images/main-board-photo.jpg) | ![A multimeter reading 5 V on the board, without the ESP32](images/check-5v.jpg) |
+
+### Test the relays
+
+This small program switches one relay at a time, so you can find soldering mistakes before the board goes near your heating system.
+
+1. Leave all six wire terminals **empty**.
+2. With the ESP32 **outside** the board, upload [`relay_test`](../firmware/relay_test/) from the Arduino IDE. The board type is ESP32 Dev Module, and there is no library to install.
+3. Unplug USB, put the ESP32 in its sockets, and plug USB in again.
+4. Open the Serial Monitor at 115200 baud. Each relay should click on for 5 seconds, in this order: W/O/B, Y, G, S. The screen stays dark.
+5. To check the contacts too, set a multimeter to continuity and measure from **R** to the terminal named in the Serial Monitor. It should beep only while that relay is on.
+
+Then upload the thermostat program again.
+
 ## Room sensor board
 
 ![Room sensor board, top and bottom](images/room-sensor-board.png)
@@ -94,6 +129,8 @@ This one is optional. It's 15 × 15 mm and lets the thermostat follow the temper
 | U1 | Temperature sensor | 1 | TMP1075DGKR | C2864807 |
 
 </details>
+
+![The room sensor on a breadboard](images/room-sensor-photo.jpg)
 
 It also needs an **ESP32-C3 Super Mini**, powered by USB:
 
@@ -125,14 +162,20 @@ Then pick one knob:
 | Donut | 61 × 61 × 28 mm | [STL](3d-parts/Knob_donut.STL) · [STEP](3d-parts/Knob_donut.STEP) |
 | Flat | 61 × 61 × 21 mm | [STL](3d-parts/Knob_flat.STL) · [STEP](3d-parts/Knob_flat.STEP) |
 
-You also need three brass inserts and three screws to hold the board.
+**Print settings:** PLA, 0.12 mm layers and 20% infill. The infill isn't critical.
+
+**To hold the board** you need three M3 brass inserts and three M3 × 6 mm screws. The holes for the inserts are 3.9 mm wide and 3.5 mm deep. The base has four of them, but the board only uses three, so the bottom one stays empty.
 
 ## Putting it together
 
 1. Solder the main board and check for 5 V, as described above.
-2. [Install the software](../firmware/README.md#installing-the-software) on the ESP32 while it's **outside** the board, then test it at your desk.
-3. Press the brass inserts into the base, and check that everything fits before you go to the wall.
+2. [Install the software](../firmware/README.md#installing-the-software) on the ESP32 while it's **outside** the board, then [test the relays](#test-the-relays) and the thermostat at your desk.
+3. Press the brass inserts into the base with a hot soldering iron, and check that everything fits before you go to the wall.
 4. Follow [Before you install](../firmware/README.md#before-you-install). It covers the measurements and **switching off the breaker**.
 5. Screw the base to the wall. Cover the wall screws with foam, so they can't touch the pins of the board.
 6. Screw in the board and connect the wires.
-7. Put the screen and the retainer ring into the face plate, then attach the face plate and the knob.
+7. Put the screen and the retainer ring into the face plate, then attach the face plate and the knob. The pins on the board slide into the header on the screen.
+
+| Brass inserts (step 3) | Base on the wall, with foam over the screws (step 5) | Screen in the face plate, before the ring goes on (step 7) |
+|---|---|---|
+| ![Pressing a brass insert into the base](images/inserts.jpg) | ![The base on the wall](images/wall-base.jpg) | ![The back of the face plate with the screen in it](images/screen-ring.jpg) |

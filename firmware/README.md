@@ -6,7 +6,7 @@ Everything runs locally. There is no cloud, no account and no app to install.
 
 ![Thermostat screens](images/screens.png)
 
-**Version 1.0**, written for the Smart Thermostat Rev 1 mainboard. Tested with PC simulations and on the real board at a desk. Long-term use on a real heat pump has not been tested yet.
+**Version 1.0**, written for the Smart Thermostat Rev 1 mainboard. Tested with PC simulations and on the real board at a desk. The fan and the heating worked in the first test on a real heat pump. Cooling and long-term use haven't been tested on one yet.
 
 > [!WARNING]
 > This controls real heating and cooling equipment. A wrong setting or wrong wiring can damage it. Use it at your own risk, follow [Before you install](#before-you-install), and keep your old thermostat as a backup.
@@ -33,6 +33,7 @@ Why the version matters: a heat pump heats by running its **compressor** (Y). On
 |---|---|---|
 | `heat-pump/smart_thermostat/` | ESP32 DevKit V1 (WROOM, 30 pins) on the mainboard | The thermostat, for heat pumps |
 | `room_sensor/` | ESP32-C3 Super Mini | Optional wireless room sensor. It only reports a temperature, so it's the same for every HVAC system |
+| `relay_test/` | The same ESP32 as the thermostat | Switches the relays one at a time, to [check the board](../hardware/README.md#test-the-relays) before you connect any wires |
 | All other folders | - | One page for each planned HVAC system, without code yet |
 
 ## How the system works
@@ -127,6 +128,8 @@ You need the [Arduino IDE](https://www.arduino.cc/en/software) with the **esp32*
 `config.h` holds all the options: valve type, temperature limits, waits and screen direction. Pins are in `pins.h`.
 
 ## Before you install
+
+These are the main steps. For a heat pump, there is also a [checklist](heat-pump/install-checklist.md) you can follow on the day.
 
 > [!CAUTION]
 > Never connect USB while the 24 VAC wires are connected. The board isn't isolated from the HVAC wiring, and this can destroy your computer and the ESP32. To update the software, switch off the breaker, pull the ESP32 out of its sockets and program it on its own.

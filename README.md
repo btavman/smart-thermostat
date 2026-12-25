@@ -2,7 +2,7 @@
 
 An open source thermostat for **24 V** heating and cooling systems, built around an ESP32. It has a knob and a round screen, a page you open on your phone, and an optional wireless sensor for another room. Everything runs on your own Wi-Fi, with no cloud and no account.
 
-![Thermostat screens](firmware/images/screens.png)
+![The finished thermostat on a wall](images/thermostat.jpg)
 
 **[Find your system](#find-your-system)** · **[Install it](firmware/README.md#installing-the-software)** · **[How it works](firmware/README.md#how-the-system-works)** · **[Build it](hardware/)** · **[Safety](firmware/README.md#safety-features)**
 
@@ -105,11 +105,14 @@ The numbers were worked out from the public data of the [EIA Residential Energy 
 | [`firmware/`](firmware/) | The full guide: installing, wiring, settings and safety |
 | [`firmware/heat-pump/`](firmware/heat-pump/) | The thermostat code that is available now |
 | [`firmware/room_sensor/`](firmware/room_sensor/) | Code for the optional wireless room sensor. It works with every system |
+| [`firmware/relay_test/`](firmware/relay_test/) | A small test program, to check the relays before you connect any wires |
 | Other folders in `firmware/` | One page for each planned system, without code yet |
 
 ## Before you build one
 
-This controls real heating and cooling equipment, so a mistake can damage it. Version 1.0 has been tested in simulations and at a desk, but not yet over a long time on a real heat pump. Read [Before you install](firmware/README.md#before-you-install), keep your old thermostat, and use it at your own risk.
+This controls real heating and cooling equipment, so a mistake can damage it. Version 1.0 has been tested in simulations and at a desk. The fan and the heating worked in the first test on a real heat pump. Cooling and long-term use haven’t been tested on one yet. Read [Before you install](firmware/README.md#before-you-install), keep your old thermostat, and use it at your own risk.
+
+The parts for one thermostat with a room sensor cost [about 157 Canadian dollars](hardware/README.md#what-it-costs), or about 62 each if you build five.
 
 ## Help add a system
 

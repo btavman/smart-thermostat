@@ -1,7 +1,7 @@
 # Heat pump
 
 > [!NOTE]
-> **Available, version 1.0.** Tested in PC simulations and on the real board at a desk. Long-term use on a real heat pump has not been tested yet.
+> **Available, version 1.0.** Tested in PC simulations and on the real board at a desk. The fan and the heating worked in the first test on a real heat pump. Cooling and long-term use haven't been tested on one yet.
 
 ![Wires: R, C, Y, G, O/B](../../images/wires/heat-pump.svg)
 
@@ -38,6 +38,7 @@ This is for an **O-type** valve, which is on in cooling. If yours is **B-type**,
 
 1. [Upload the software and test it at your desk](../README.md#installing-the-software)
 2. [Check your wires and valve type](../README.md#before-you-install)
-3. [Set up Wi-Fi and the room sensor](../README.md#using-it)
+3. Follow the [installation checklist](install-checklist.md)
+4. [Set up Wi-Fi and the room sensor](../README.md#using-it)
 
 The code is in [`smart_thermostat/`](smart_thermostat/).
